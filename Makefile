@@ -1,10 +1,14 @@
-# define the C compiler to use
+#-----------------------------------------------------------------------------
+# Define the C compiler to use.
+#-----------------------------------------------------------------------------
 CC = gcc
 
-# define any compile-time flags
+#-----------------------------------------------------------------------------
+# Define any compile-time flags.
+#-----------------------------------------------------------------------------
 CFLAGS_RELEASE = -O2
 CFLAGS_DEBUG = -g -Og
-CFLAGS_CSTANDARD = c11
+CFLAGS_CSTANDARD = c99
 CFLAGS_WARN  = -Wall
 CFLAGS_WARN += -Wpedantic
 CFLAGS_WARN += -Wextra
@@ -26,78 +30,117 @@ CFLAGS_WARN += -Waggregate-return
 CFLAGS_WARN += -Wlogical-op
 CFLAGS_WARN += -Wconversion
 
-CFLAGS_DEFINE = -D _GNU_SOURCE
+CFLAGS_DEFINE = -D_GNU_SOURCE
 
-CFLAGS = $(CFLAGS_WARN) -std=$(CFLAGS_CSTANDARD) $(CFLAGS_DEFINE)
-
-# define any directories containing header files other than /usr/include
+#-----------------------------------------------------------------------------
+# Common compile-time flags used by all build configurations.
 #
-#INCLUDES = -I/home/newhall/include -I../include
+# -MMD: Emit a .d dependency file alongside all .o object files,
+#       listing all headers that source includes
+# -MP:  Emit a "phony target" for each header, preventing errors if
+#       a header is deleted
+#-----------------------------------------------------------------------------
+CFLAGS_COMMON = $(CFLAGS_WARN) -std=$(CFLAGS_CSTANDARD) $(CFLAGS_DEFINE) -MMD -MP
+
+#-----------------------------------------------------------------------------
+# Define the C source files.
+#-----------------------------------------------------------------------------
+SRCS  = src/main.c
+SRCS += src/abcc_adaptation/abcc_hardware_abstraction.c
+SRCS += src/example_application/abcc_network_data_parameters.c
+SRCS += src/example_application/implemented_callback_functions.c
+SRCS += src/example_application/Logprint/logprint.c
+
+#-----------------------------------------------------------------------------
+# Include path for the configurable .h header files of the project.
+#-----------------------------------------------------------------------------
 INCLUDES = -I./src/abcc_adaptation
 
-# define library paths in addition to /usr/lib
-#   if I wanted to include libraries not in /usr/lib I'd specify
-#   their path using -Lpath, something like:
-#LFLAGS = -L/home/newhall/lib -L../lib
-LFLAGS =
-
-# define any libraries to link into executable:
-#   if I want to link in libraries (libx.so or libx.a) I use the -llibname
-#   option, something like (this will link in libmylib.so and libm.so:
-#LIBS = -lmylib -lm
+#-----------------------------------------------------------------------------
+# Define any libraries to link into executable.
+#-----------------------------------------------------------------------------
 LIBS  = -lgpiod
 LIBS += -lpthread
 
-# define the C source files
-SRCS  = ./src/main.c
-SRCS += ./src/abcc_adaptation/abcc_hardware_abstraction.c
-SRCS += ./src/example_application/abcc_network_data_parameters.c
-SRCS += ./src/example_application/implemented_callback_functions.c
-SRCS += ./src/example_application/Logprint/logprint.c
-
-# store the path to the Anybus CompactCom Driver API directory
+#-----------------------------------------------------------------------------
+# Store the path to the Anybus CompactCom Driver API directory.
+#-----------------------------------------------------------------------------
 ABCC_API_DIR := ./lib/abcc-driver-api
 
-# include the Anybus CompactCom Driver API
+#-----------------------------------------------------------------------------
+# Include the Anybus CompactCom Driver API makefile.
+#-----------------------------------------------------------------------------
 include $(ABCC_API_DIR)/abcc-driver-api.mk
 
-# define the C object files
-#
-# This uses Suffix Replacement within a macro:
-#   $(name:string1=string2)
-#         For each word in 'name' replace 'string1' with 'string2'
-# Below we are replacing the suffix .c of all words in the macro SRCS
-# with the .o suffix
-#
-OBJS = $(SRCS:.c=.o)
-
-# define the executable file
+#-----------------------------------------------------------------------------
+# Define the executable file.
+#-----------------------------------------------------------------------------
 TARGET = raspberry_pi_example_project
 
+#-----------------------------------------------------------------------------
+# Object and dependency files per build configuration.
 #
-# The following part of the makefile is generic; it can be used to
-# build any executable just by changing the definitions above and by
-# deleting dependencies appended to the file from 'make depend'
+# Each build configuration (debug/release) gets its own subdirectory so
+# that objects built with different flags never mix.
+#-----------------------------------------------------------------------------
+OBJS_RELEASE = $(SRCS:%.c=build/release/%.o)
+OBJS_DEBUG   = $(SRCS:%.c=build/debug/%.o)
+DEPS = $(OBJS_RELEASE:.o=.d) $(OBJS_DEBUG:.o=.d)
+
+.PHONY: all release debug clean
+all: release
+
+#-----------------------------------------------------------------------------
+# Release build.
+#-----------------------------------------------------------------------------
+release: $(OBJS_RELEASE)
+	$(CC) $(CFLAGS_COMMON) $(CFLAGS_RELEASE) $(INCLUDES) -o build/release/$(TARGET) $(OBJS_RELEASE) $(LIBS)
+
+#-----------------------------------------------------------------------------
+# Debug build.
+#-----------------------------------------------------------------------------
+debug: $(OBJS_DEBUG)
+	$(CC) $(CFLAGS_COMMON) $(CFLAGS_DEBUG) $(INCLUDES) -o build/debug/$(TARGET) $(OBJS_DEBUG) $(LIBS)
+	
+#-----------------------------------------------------------------------------
+# All directories needed to hold the object files, collected via $(dir ...)
+#-----------------------------------------------------------------------------
+OBJDIRS := $(sort $(dir $(OBJS_RELEASE) $(OBJS_DEBUG)))
+
+# Create the build directories (order-only prerequisites of the objects).
+$(OBJDIRS):
+	@mkdir -p $@
+
+# Attach each directory as an order-only prerequisite to the objects in it.
+$(OBJS_RELEASE): | $(sort $(dir $(OBJS_RELEASE)))
+$(OBJS_DEBUG):   | $(sort $(dir $(OBJS_DEBUG)))
+
+#-----------------------------------------------------------------------------
+# Pattern rules for building .o object files from .c source files.
 #
+# One rule per build configuration is required because pattern rules are
+# expanded when the makefile is parsed. They cannot reference
+# target-specific variables.
+#
+# Each rule matches any object file under its respective build directory
+# (build/release/ or build/debug/) and locates the corresponding .c file
+# by stripping that prefix. This serves all source subdirectories without
+# enumerating them individually.
+#
+# The pattern uses automatic variables:
+#   $<        the first prerequisite (the .c source file)
+#   $@        the target of the rule (the .o object file)
+#-----------------------------------------------------------------------------
+build/release/%.o: %.c
+	$(CC) $(CFLAGS_COMMON) $(CFLAGS_RELEASE) $(INCLUDES) -c $< -o $@
 
-.PHONY: depend clean
+build/debug/%.o: %.c
+	$(CC) $(CFLAGS_COMMON) $(CFLAGS_DEBUG) $(INCLUDES) -c $< -o $@
 
-release: CFLAGS += $(CFLAGS_RELEASE)
-release: $(OBJS)
-	$(CC) $(CFLAGS) $(INCLUDES) -o $(TARGET) $(OBJS) $(LFLAGS) $(LIBS)
-
-debug: CFLAGS += $(CFLAGS_DEBUG)
-debug: $(OBJS)
-	$(CC) $(CFLAGS) $(INCLUDES) -o $(TARGET) $(OBJS) $(LFLAGS) $(LIBS)
-
-# this is a suffix replacement rule for building .o's from .c's
-# it uses automatic variables $<: the name of the prerequisite of
-# the rule(a .c file) and $@: the name of the target of the rule (a .o file)
-# (see the gnu make manual section about automatic variables)
-.c.o:
-	$(CC) $(CFLAGS) $(INCLUDES) -c $<  -o $@
+#-----------------------------------------------------------------------------
+# Include the dependency files (missing files are ignored on the first build).
+#-----------------------------------------------------------------------------
+-include $(DEPS)
 
 clean:
-	$(RM) $(OBJS) *~ $(TARGET)
-
-# DO NOT DELETE THIS LINE -- make depend needs it
+	$(RM) -r build
