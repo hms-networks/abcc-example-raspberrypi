@@ -1,8 +1,8 @@
 # abcc-example-raspberrypi
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![CMake](https://img.shields.io/badge/CMake-3.11%2B-064F8C?logo=cmake&logoColor=white)](https://cmake.org/download/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) ![Hardware](https://img.shields.io/badge/Hardware-Raspberry_Pi-C51A4A?logo=raspberrypi&logoColor=white) [![CMake](https://img.shields.io/badge/CMake-3.11%2B-064F8C?logo=cmake&logoColor=white)](https://cmake.org/download/)
 
-This is a stand-alone example application using the Anybus CompactCom Driver API ([abcc-driver-api](https://github.com/hms-networks/abcc-driver-api)) ported for the [Anybus CompactCom Adapter Board - Module to Raspberry Pi](https://www.hms-networks.com/p/029860-b-anybus-compactcom-adapter-board-module-to-raspberry-pi) evaluation platform.
+This is a stand-alone example application using the Anybus CompactCom Driver API ([abcc-driver-api](https://github.com/hms-networks/abcc-driver-api)) ported to the [Anybus CompactCom Adapter Board - Module to Raspberry Pi](https://www.hms-networks.com/p/029860-b-anybus-compactcom-adapter-board-module-to-raspberry-pi) evaluation platform.
 
 ### Purpose
 To enable easy evaluation and inspiration to [Anybus CompactCom](https://www.hms-networks.com/embedded-network-interfaces) prospects.
@@ -10,13 +10,14 @@ To enable easy evaluation and inspiration to [Anybus CompactCom](https://www.hms
 ## Prerequisites
 
 ### Hardware
+- A Raspberry Pi 3 model B+ and later
 - An [Anybus CompactCom Adapter Board - Module to Raspberry Pi](https://www.hms-networks.com/p/029860-b-anybus-compactcom-adapter-board-module-to-raspberry-pi) with an Anybus CompactCom module attached, mounted on a Raspberry Pi.
 
 ### System
 - This example application shall be built for and run in a Linux environment, like the Raspberry Pi OS.
 
-### LIBGPIOD
-The library libgpiod-dev V2.x.x is required.
+### `libgpiod`
+The library libgpiod-dev V2.x.x is required, together with its development files (the `libgpiod-dev` package).
 
 **For Raspberry Pi OS V6.x (Debian 13 "Trixie" based)**
 
@@ -61,6 +62,8 @@ The project itself requires CMake 3.11 or later. The `cmake -B build` commands b
 - SPI: In the Raspberry Pi OS GUI, click on the Raspberry Pi icon in the top-left corner of the screen. Then navigate to **Preferences > Control Centre** and type your password if prompted. In Control Centre, go to **Interfaces** and enable **SPI**.
 - Serial Interface: In the Raspberry Pi OS GUI, click on the Raspberry Pi icon in the top-left corner of the screen. Then navigate to **Preferences > Control Centre** and type your password if prompted. In Control Centre, go to **Interfaces**, enable **Serial Port**, and disable Serial Console.
 
+  ![Raspberry Pi Trixie Control Centre](docs/images/RPi_Control_Centre.jpg)
+
 **For Raspberry Pi OS V5.x (Debian 12 "Bookworm" based)**
 - SPI: In the Raspberry Pi OS GUI, click on the Raspberry Pi icon in the top-left corner of the screen. Then navigate to **Preferences > Raspberry Pi Configuration** and type your password if prompted. In the Raspberry Pi Configuration menu, go to **Interfaces** and enable **SPI**.
 - Serial Interface: In the Raspberry Pi OS GUI, click on the Raspberry Pi icon in the top-left corner of the screen. Then navigate to **Preferences > Raspberry Pi Configuration** and type your password if prompted. In the Raspberry Pi Configuration menu, go to **Interfaces**, enable **Serial Port**, and disable Serial Console.
@@ -85,13 +88,15 @@ git submodule update --init --recursive
 ## Build and run
 
 ### Alternative 1: CMake
-The top-level `CMakeLists.txt` uses the Anybus CompactCom Driver API's `abcc-driver-api.cmake` helper script, which automatically configures the driver library and its dependencies.
-
 To configure and build in one go, run the following command in the repository root:
 ```
 cmake -B build && cmake --build build
 ```
-This builds the default ADI example (`speed_example`) in the `build/` folder. Run the compiled executable:
+This builds the default ADI example (`speed_example`) in the `build/` folder.
+
+> :bulb: If you built another ADI example in `build/` before, that one is built again. Delete the `build/` folder to start over with the default, or see [CMake options](#cmake-options) below.
+
+Run the compiled executable:
 ```
 ./build/raspberry_pi_example_project
 ```
@@ -131,9 +136,9 @@ cmake -B build -DCMAKE_BUILD_TYPE=Debug && cmake --build build
 ```
 Like the ADI example, the build type is stored in the build folder. To go back to the default, delete the `build/` folder (or run `cmake -B build -U CMAKE_BUILD_TYPE`).
 
-**cfg-files for PLC engineering tools**
+**Network configuration files for PLC engineering tools**
 
-The configuration files that describe the process data of the selected example (EDS, GSD, GSDML and ESI files) are exported to `build/cfg_files/`, ready to be imported into your PLC engineering tool. The folder always matches the currently selected ADI example, and a `README.txt` in it states which one that is.
+The configuration files that describe the process data of the selected example can be found in `build/cfg_files/`, ready to be imported into your PLC engineering tool. The folder always matches the currently selected ADI example, and a `README.txt` in it states which one that is.
 
 ### Alternative 2: Make
 Run the *Makefile* in the repository root to compile a release build:
