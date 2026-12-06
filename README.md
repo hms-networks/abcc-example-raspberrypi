@@ -75,15 +75,17 @@ The project itself requires CMake 3.11 or later. The `cmake -B build` commands b
 
 #### For RPi OS V6.x (Debian 13 "Trixie" based)
 
-- SPI: In the Raspberry Pi OS GUI, click on the Raspberry Pi icon in the top-left corner of the screen. Then navigate to **Preferences > Control Centre** and type your password if prompted. In Control Centre, go to **Interfaces** and enable **SPI**.
-- Serial Interface: In the Raspberry Pi OS GUI, click on the Raspberry Pi icon in the top-left corner of the screen. Then navigate to **Preferences > Control Centre** and type your password if prompted. In Control Centre, go to **Interfaces**, enable **Serial Port**, and disable Serial Console.
+In the Raspberry Pi OS GUI, click on the Raspberry Pi icon in the top-left corner of the screen. Navigate to **Preferences > Control Centre** and type your password if prompted. Then go to **Interfaces** and for
+- SPI: enable **SPI**.
+- Serial Interface: enable **Serial Port** and disable **Serial Console**.
 
   ![Raspberry Pi Trixie Control Centre](docs/images/RPi_Control_Centre.jpg)
 
 #### For RPi OS V5.x (Debian 12 "Bookworm" based)
 
-- SPI: In the Raspberry Pi OS GUI, click on the Raspberry Pi icon in the top-left corner of the screen. Then navigate to **Preferences > Raspberry Pi Configuration** and type your password if prompted. In the Raspberry Pi Configuration menu, go to **Interfaces** and enable **SPI**.
-- Serial Interface: In the Raspberry Pi OS GUI, click on the Raspberry Pi icon in the top-left corner of the screen. Then navigate to **Preferences > Raspberry Pi Configuration** and type your password if prompted. In the Raspberry Pi Configuration menu, go to **Interfaces**, enable **Serial Port**, and disable Serial Console.
+In the Raspberry Pi OS GUI, click on the Raspberry Pi icon in the top-left corner of the screen. Navigate to **Preferences > Raspberry Pi Configuration** and type your password if prompted. Then go to **Interfaces** and for
+- SPI: enable **SPI**.
+- Serial Interface: enable **Serial Port** and disable **Serial Console**.
 
 ## Cloning
 
