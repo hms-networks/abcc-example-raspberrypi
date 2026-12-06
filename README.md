@@ -134,6 +134,10 @@ Options are passed to the configure step with `-D<option>=<value>`.
 
 #### Selecting an ADI example
 
+An *ADI* (Application Data Instance) is a data item in the host application that the Anybus CompactCom module makes available on the industrial network. Some ADIs are mapped to the cyclic process data (the I/O data that the PLC reads and writes continuously). Others can only be accessed on request. Each ADI example defines its own set of ADIs, with their data types, sizes and process data mapping.
+
+Choosing another example therefore changes the process data the PLC sees, such as which values and how many bytes. Therefore, each example also brings its own network configuration files in `build/cfg_files/`. Import the files of the example you built into your PLC engineering tool, so that they match.
+
 The ADI examples are located in the `ADI_examples/` folder, and each folder name is a valid value for `ADI_EXAMPLE`:
 
 | Example | Description |
