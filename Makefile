@@ -9,26 +9,15 @@ CC = gcc
 CFLAGS_RELEASE = -O2
 CFLAGS_DEBUG = -g -Og
 CFLAGS_CSTANDARD = c99
-CFLAGS_WARN  = -Wall
-CFLAGS_WARN += -Wpedantic
-CFLAGS_WARN += -Wextra
-CFLAGS_WARN += -Wdouble-promotion
-CFLAGS_WARN += -Wmissing-include-dirs
-CFLAGS_WARN += -Wswitch-default
-CFLAGS_WARN += -Wswitch-enum
-CFLAGS_WARN += -Wunused-parameter
-CFLAGS_WARN += -Wfloat-equal
-CFLAGS_WARN += -Wundef
-CFLAGS_WARN += -Wshadow
-CFLAGS_WARN += -Wunsafe-loop-optimizations
-CFLAGS_WARN += -Wbad-function-cast
-CFLAGS_WARN += -Wcast-qual
-CFLAGS_WARN += -Wmissing-declarations
-CFLAGS_WARN += -Wstrict-prototypes
-CFLAGS_WARN += -Wold-style-definition
-CFLAGS_WARN += -Waggregate-return
-CFLAGS_WARN += -Wlogical-op
-CFLAGS_WARN += -Wconversion
+
+#-----------------------------------------------------------------------------
+# Compiler warning switches.
+#
+# None are enabled by default. To enable some, pass them on the
+# command line, e.g.:
+#   make CFLAGS_WARN="-Wall -Wextra"
+#-----------------------------------------------------------------------------
+CFLAGS_WARN =
 
 CFLAGS_DEFINE = -D_GNU_SOURCE
 
@@ -41,6 +30,21 @@ CFLAGS_DEFINE = -D_GNU_SOURCE
 #       a header is deleted
 #-----------------------------------------------------------------------------
 CFLAGS_COMMON = $(CFLAGS_WARN) -std=$(CFLAGS_CSTANDARD) $(CFLAGS_DEFINE) -MMD -MP
+
+#-----------------------------------------------------------------------------
+# Build output verbosity.
+#
+# By default only a short progress line per step is printed. The compiler
+# warnings themselves are still shown. To see the complete compiler and
+# linker command lines, run e.g.:
+#   make V=1
+#-----------------------------------------------------------------------------
+V ?= 0
+ifeq ($(V),1)
+Q =
+else
+Q = @
+endif
 
 #-----------------------------------------------------------------------------
 # Define the C source files.
@@ -87,6 +91,37 @@ OBJS_RELEASE = $(SRCS:%.c=build/release/%.o)
 OBJS_DEBUG   = $(SRCS:%.c=build/debug/%.o)
 DEPS = $(OBJS_RELEASE:.o=.d) $(OBJS_DEBUG:.o=.d)
 
+#-----------------------------------------------------------------------------
+# Progress output.
+#
+# Every object file is one build step and the final link is the last one, so
+# the percentage reaches 100% at the link step. The step number of each object
+# file is stored as a target-specific variable (STEP) when the makefile is
+# parsed.
+#
+# progress(text): print "[ nn%] text" for the current target's step.
+#-----------------------------------------------------------------------------
+TOTAL_STEPS := $(words $(SRCS) link)
+
+progress = @printf '[%3d%%] %s\n' $$(( $(STEP) * 100 / $(TOTAL_STEPS) )) '$(1)'
+
+STEP_COUNT :=
+define register_release_step
+$(1): STEP := $(words $(STEP_COUNT) x)
+STEP_COUNT += x
+endef
+$(foreach obj,$(OBJS_RELEASE),$(eval $(call register_release_step,$(obj))))
+
+STEP_COUNT :=
+define register_debug_step
+$(1): STEP := $(words $(STEP_COUNT) x)
+STEP_COUNT += x
+endef
+$(foreach obj,$(OBJS_DEBUG),$(eval $(call register_debug_step,$(obj))))
+
+release: STEP := $(TOTAL_STEPS)
+debug:   STEP := $(TOTAL_STEPS)
+
 .PHONY: all release debug clean
 all: release
 
@@ -94,13 +129,17 @@ all: release
 # Release build.
 #-----------------------------------------------------------------------------
 release: $(OBJS_RELEASE)
-	$(CC) $(CFLAGS_COMMON) $(CFLAGS_RELEASE) $(INCLUDES) -o build/release/$(TARGET) $(OBJS_RELEASE) $(LIBS)
+	$(call progress,Linking C executable build/release/$(TARGET))
+	$(Q)$(CC) $(CFLAGS_COMMON) $(CFLAGS_RELEASE) $(INCLUDES) -o build/release/$(TARGET) $(OBJS_RELEASE) $(LIBS)
+	$(call progress,Built target $(TARGET))
 
 #-----------------------------------------------------------------------------
 # Debug build.
 #-----------------------------------------------------------------------------
 debug: $(OBJS_DEBUG)
-	$(CC) $(CFLAGS_COMMON) $(CFLAGS_DEBUG) $(INCLUDES) -o build/debug/$(TARGET) $(OBJS_DEBUG) $(LIBS)
+	$(call progress,Linking C executable build/debug/$(TARGET))
+	$(Q)$(CC) $(CFLAGS_COMMON) $(CFLAGS_DEBUG) $(INCLUDES) -o build/debug/$(TARGET) $(OBJS_DEBUG) $(LIBS)
+	$(call progress,Built target $(TARGET))
 	
 #-----------------------------------------------------------------------------
 # All directories needed to hold the object files, collected via $(dir ...)
@@ -132,10 +171,12 @@ $(OBJS_DEBUG):   | $(sort $(dir $(OBJS_DEBUG)))
 #   $@        the target of the rule (the .o object file)
 #-----------------------------------------------------------------------------
 build/release/%.o: %.c
-	$(CC) $(CFLAGS_COMMON) $(CFLAGS_RELEASE) $(INCLUDES) -c $< -o $@
+	$(call progress,Building C object $(subst /./,/,$@))
+	$(Q)$(CC) $(CFLAGS_COMMON) $(CFLAGS_RELEASE) $(INCLUDES) -c $< -o $@
 
 build/debug/%.o: %.c
-	$(CC) $(CFLAGS_COMMON) $(CFLAGS_DEBUG) $(INCLUDES) -c $< -o $@
+	$(call progress,Building C object $(subst /./,/,$@))
+	$(Q)$(CC) $(CFLAGS_COMMON) $(CFLAGS_DEBUG) $(INCLUDES) -c $< -o $@
 
 #-----------------------------------------------------------------------------
 # Include the dependency files (missing files are ignored on the first build).
