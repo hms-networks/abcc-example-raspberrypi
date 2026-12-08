@@ -130,7 +130,7 @@ all: release
 #-----------------------------------------------------------------------------
 release: $(OBJS_RELEASE)
 	$(call progress,Linking C executable build/release/$(TARGET))
-	$(Q)$(CC) $(CFLAGS_COMMON) $(CFLAGS_RELEASE) $(INCLUDES) -o build/release/$(TARGET) $(OBJS_RELEASE) $(LIBS)
+	$(Q)$(CC) $(CFLAGS_COMMON) $(CFLAGS_RELEASE) $(INCLUDES) $(CFLAGS) $(LDFLAGS) -o build/release/$(TARGET) $(OBJS_RELEASE) $(LIBS)
 	$(call progress,Built target $(TARGET))
 
 #-----------------------------------------------------------------------------
@@ -138,9 +138,9 @@ release: $(OBJS_RELEASE)
 #-----------------------------------------------------------------------------
 debug: $(OBJS_DEBUG)
 	$(call progress,Linking C executable build/debug/$(TARGET))
-	$(Q)$(CC) $(CFLAGS_COMMON) $(CFLAGS_DEBUG) $(INCLUDES) -o build/debug/$(TARGET) $(OBJS_DEBUG) $(LIBS)
+	$(Q)$(CC) $(CFLAGS_COMMON) $(CFLAGS_DEBUG) $(INCLUDES) $(CFLAGS) $(LDFLAGS) -o build/debug/$(TARGET) $(OBJS_DEBUG) $(LIBS)
 	$(call progress,Built target $(TARGET))
-	
+
 #-----------------------------------------------------------------------------
 # All directories needed to hold the object files, collected via $(dir ...)
 #-----------------------------------------------------------------------------
@@ -172,11 +172,11 @@ $(OBJS_DEBUG):   | $(sort $(dir $(OBJS_DEBUG)))
 #-----------------------------------------------------------------------------
 build/release/%.o: %.c
 	$(call progress,Building C object $(subst /./,/,$@))
-	$(Q)$(CC) $(CFLAGS_COMMON) $(CFLAGS_RELEASE) $(INCLUDES) -c $< -o $@
+	$(Q)$(CC) $(CFLAGS_COMMON) $(CFLAGS_RELEASE) $(INCLUDES) $(CFLAGS) -c $< -o $@
 
 build/debug/%.o: %.c
 	$(call progress,Building C object $(subst /./,/,$@))
-	$(Q)$(CC) $(CFLAGS_COMMON) $(CFLAGS_DEBUG) $(INCLUDES) -c $< -o $@
+	$(Q)$(CC) $(CFLAGS_COMMON) $(CFLAGS_DEBUG) $(INCLUDES) $(CFLAGS) -c $< -o $@
 
 #-----------------------------------------------------------------------------
 # Include the dependency files (missing files are ignored on the first build).
