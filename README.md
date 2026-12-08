@@ -28,7 +28,7 @@ To enable easy evaluation and inspiration to [Anybus CompactCom](https://www.hms
 
 ### `libgpiod`
 
-The library libgpiod-dev V2.x.x is required, together with its development files (the `libgpiod-dev` package).
+The library libgpiod V2.x is required, together with its development files (the `libgpiod-dev` package).
 
 #### For Raspberry Pi OS V6.x (Debian 13 "Trixie" based)
 
@@ -39,7 +39,7 @@ sudo apt install libgpiod-dev
 
 #### For Raspberry Pi OS V5.x (Debian 12 "Bookworm" based)
 
-A backported version of libgpiod-dev V2.x.x is available. Here's how to install it. First, add the backports repository to your sources list by running
+A backported version of libgpiod V2.x is available. Here's how to install it. First, add the backports repository to your sources list by running
 ```
 echo "deb https://deb.debian.org/debian bookworm-backports main" | sudo tee /etc/apt/sources.list.d/bookworm-backports.list
 ```
@@ -47,7 +47,7 @@ then update your package list with
 ```
 sudo apt update
 ```
-With these preparations, you can install libgpiod-dev V2.x.x by running
+With these preparations, you can install libgpiod V2.x by running
 ```
 sudo apt install -t bookworm-backports libgpiod-dev
 ```
